@@ -139,11 +139,53 @@
             background-color: #3e292c;
         }
 
+        /* Tombol Mengambang (Floating Action Button) untuk Tambah (+) */
+        .fab-plus {
+            position: fixed;
+            bottom: 20px;
+            right: 16px;
+            z-index: 40;
+            height: 52px;
+            padding: 0 20px;
+            border-radius: 9999px;
+            background-color: #24291d;
+            color: var(--text-lime);
+            border: 2px solid var(--text-lime);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.65);
+            font-size: 0.92rem;
+            font-weight: 800;
+            letter-spacing: 0.01em;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            cursor: pointer;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            transition: transform 0.1s ease, background-color 0.15s ease, color 0.15s ease;
+        }
+
+        .fab-plus:hover {
+            background-color: #2f3626;
+        }
+
+        .fab-plus:active {
+            transform: scale(0.95);
+            background-color: var(--text-lime);
+            color: var(--bg-main);
+        }
+
+        .fab-plus-symbol {
+            font-size: 1.2rem;
+            line-height: 1;
+        }
+
         /* Kontainer Buku Catatan Utama */
         main {
             max-width: 680px;
             width: 100%;
             margin: 0 auto;
+            padding-bottom: 96px;
             flex: 1;
             display: flex;
             flex-direction: column;
@@ -533,6 +575,10 @@
             input.notecalc-single { font-size: 1.25rem; }
             textarea.notecalc-input { font-size: 1.1rem; }
             .akhir-amount { font-size: 1.65rem; }
+            .fab-plus {
+                right: max(24px, calc(50vw - 320px));
+                bottom: 24px;
+            }
         }
     </style>
 </head>
@@ -542,7 +588,7 @@
     <header>
         <div class="header-inner">
             <div class="brand">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#c8e64c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                     <line x1="3" y1="6" x2="21" y2="6"></line>
                     <line x1="3" y1="12" x2="21" y2="12"></line>
                     <line x1="3" y1="18" x2="21" y2="18"></line>
@@ -551,10 +597,6 @@
             </div>
 
             <div class="header-actions">
-                <button type="button" id="quickPlusBtn" onmousedown="event.preventDefault()" onclick="insertPlusOperator()"
-                    title="Sisipkan tanda + pada baris aktif" class="btn btn-plus">
-                    + Tambah (<span class="font-calc">+</span>)
-                </button>
                 <button type="button" onclick="openResetModal()" title="Bersihkan Semua" class="btn btn-reset">
                     Reset
                 </button>
@@ -835,11 +877,22 @@
 
         <!-- Petunjuk Penggunaan -->
         <div class="footer-hint">
-            Tekan <strong>Enter</strong> atau tombol <strong class="accent">+ Tambah (+)</strong> untuk menyisipkan tanda penjumlahan.
+            Tekan <strong>Enter</strong> atau tombol mengambang <strong class="accent">+ Tambah (+)</strong> di pojok kanan bawah untuk menyisipkan tanda penjumlahan.
             Pada baris chip (<strong>Baris 5–11</strong>), ketik <strong>1b</strong>, <strong>0.5</strong>, <strong>0,3</strong>, atau <strong>500m</strong> (otomatis dikonversi ke satuan <strong>B</strong>). Hasil jumlah akhir chip laku di <strong>Baris 5</strong> &amp; <strong>Baris 6</strong> langsung terbaca otomatis di rekonsiliasi stok masing-masing.
         </div>
 
     </main>
+
+    <!-- Tombol Mengambang (Floating Action Button) Tambah (+) -->
+    <button type="button" id="quickPlusBtn"
+        onmousedown="event.preventDefault()"
+        ontouchstart="event.preventDefault(); insertPlusOperator();"
+        onclick="insertPlusOperator()"
+        title="Sisipkan tanda + pada baris aktif"
+        class="fab-plus">
+        <span class="fab-plus-symbol font-calc">+</span>
+        <span>Tambah (<span class="font-calc">+</span>)</span>
+    </button>
 
     <!-- Modal Konfirmasi Reset -->
     <div id="resetModal" class="modal-backdrop">
