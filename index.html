@@ -3,30 +3,38 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kalkulator Selesai Shift</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter & Roboto Mono -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+    <title>Kafkalkulator</title>
     <style>
+        /* Palet Warna & Token Desain NoteCalc Dark Mode */
         :root {
-            --bg-main: #181818;
-            --bg-header: #212121;
-            --bg-row-focus: #252622;
-            --border-grid: #2e2e2e;
+            --bg-main: #18191a;
+            --bg-panel: #202124;
+            --bg-row-focus: #26282b;
+            --bg-summary: #232719;
+            --border-grid: #2e3033;
             --text-lime: #c8e64c;
             --text-lime-bright: #e8f59b;
-            --text-muted: #7a7d75;
+            --text-muted: #82868c;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
         }
 
         body {
-            font-family: 'Inter', sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
             background-color: var(--bg-main);
-            color: #e4e6df;
+            color: #e4e6eb;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
         }
 
         .font-calc {
-            font-family: 'Roboto Mono', monospace;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Roboto Mono", monospace;
             font-variant-numeric: tabular-nums;
         }
 
@@ -38,28 +46,115 @@
             color: var(--text-lime-bright);
         }
 
-        /* Hilangkan panah default input number */
-        input::-webkit-outer-spin-button,
-        input::-webkit-inner-spin-button {
-            -webkit-appearance: none;
-            margin: 0;
+        .text-danger-calc {
+            color: #fb7185;
         }
 
-        /* Textarea auto-height untuk deretan angka NoteCalc */
-        textarea.notecalc-input {
-            resize: none;
+        /* Header Sticky Minimalis */
+        header {
+            background-color: var(--bg-panel);
+            border-bottom: 1px solid var(--border-grid);
+            position: sticky;
+            top: 0;
+            z-index: 30;
+        }
+
+        .header-inner {
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .brand svg {
+            width: 20px;
+            height: 20px;
+            color: #9aa0a6;
+            flex-shrink: 0;
+        }
+
+        .brand h1 {
+            color: #ffffff;
+            font-size: 1rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            white-space: nowrap;
             overflow: hidden;
-            line-height: 1.55;
-            caret-color: #ffffff;
+            text-overflow: ellipsis;
         }
 
-        textarea.notecalc-input::placeholder,
-        input.notecalc-single::placeholder {
-            color: #555850;
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
         }
 
-        /* Garis horizontal tipis ala buku catatan NoteCalc */
+        .btn {
+            border-radius: 8px;
+            padding: 7px 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.15s ease, color 0.15s ease, transform 0.05s ease;
+            user-select: none;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-plus {
+            background-color: #2c2f2a;
+            color: var(--text-lime);
+            border: 1px solid #44493e;
+        }
+
+        .btn-plus:hover {
+            background-color: #383c35;
+        }
+
+        .btn-plus:active {
+            background-color: var(--text-lime);
+            color: var(--bg-main);
+        }
+
+        .btn-reset {
+            background-color: #2f2325;
+            color: #fb7185;
+            border: 1px solid rgba(159, 18, 57, 0.55);
+        }
+
+        .btn-reset:hover {
+            background-color: #3e292c;
+        }
+
+        /* Kontainer Buku Catatan Utama */
+        main {
+            max-width: 680px;
+            width: 100%;
+            margin: 0 auto;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            border-left: 1px solid var(--border-grid);
+            border-right: 1px solid var(--border-grid);
+            background-color: var(--bg-panel);
+        }
+
         .notecalc-row {
+            display: flex;
+            align-items: stretch;
             border-bottom: 1px solid var(--border-grid);
             transition: background-color 0.15s ease;
         }
@@ -68,277 +163,746 @@
             background-color: var(--bg-row-focus);
         }
 
-        /* Pemisah vertikal antara area deret angka dan kolom subtotal kanan */
-        .notecalc-divider-right {
+        .row-num {
+            width: 38px;
+            padding-top: 12px;
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            user-select: none;
+            flex-shrink: 0;
+        }
+
+        .row-body {
+            flex: 1;
+            padding: 10px 10px 10px 0;
+            min-width: 0;
+        }
+
+        .row-label-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            margin-bottom: 4px;
+        }
+
+        .row-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .lbl-muted { color: #9aa0a6; }
+        .lbl-emerald { color: #34d399; }
+        .lbl-rose { color: #fb7185; }
+        .lbl-sky { color: #38bdf8; }
+        .lbl-amber { color: #fbbf24; }
+        .lbl-purple { color: #c084fc; }
+        .lbl-yellow { color: #fde047; }
+
+        .badge-modal {
+            font-size: 10px;
+            padding: 1px 6px;
+            border-radius: 4px;
+            background-color: #2b2d30;
+            color: #9aa0a6;
+        }
+
+        input.notecalc-single,
+        textarea.notecalc-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: var(--text-lime);
+            font-weight: 600;
+            outline: none;
+            caret-color: #ffffff;
+        }
+
+        input.notecalc-single {
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+
+        textarea.notecalc-input {
+            font-size: 1.05rem;
+            resize: none;
+            overflow: hidden;
+            line-height: 1.55;
+            display: block;
+        }
+
+        input.notecalc-single::placeholder,
+        textarea.notecalc-input::placeholder {
+            color: #55595e;
+        }
+
+        .row-subtotal {
             border-left: 1px solid var(--border-grid);
+            width: 124px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: flex-end;
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .subtotal-val {
+            font-size: 1rem;
+            font-weight: 700;
+            word-break: break-word;
+        }
+
+        /* Banner Hasil Utama UANG LACI AKHIR */
+        .laci-akhir-box {
+            background-color: var(--bg-summary);
+            border-top: 2px solid rgba(200, 230, 76, 0.65);
+            border-bottom: 2px solid rgba(200, 230, 76, 0.65);
+            padding: 14px;
+        }
+
+        .formula-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            font-size: 11px;
+            color: #9ea689;
+            margin-bottom: 8px;
+        }
+
+        .formula-detail {
+            color: #c5ceae;
+        }
+
+        .akhir-main {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 12px;
+            padding-top: 8px;
+            border-top: 1px solid #3a4126;
+        }
+
+        .akhir-title {
+            font-size: 0.85rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-lime);
+        }
+
+        .akhir-amount {
+            font-size: 1.45rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            text-align: right;
+        }
+
+        /* Header Pemisah Seksi */
+        .section-header {
+            background-color: #191a1c;
+            border-bottom: 1px solid var(--border-grid);
+            padding: 9px 14px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .section-title {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #9aa0a6;
+        }
+
+        .section-note {
+            font-size: 10px;
+            color: var(--text-muted);
+        }
+
+        /* Ringkasan Total Chip Laku (HGI + Royal) */
+        .chip-total-row {
+            background-color: #1b1d1f;
+            border-bottom: 1px solid var(--border-grid);
+            padding: 11px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .chip-total-label {
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #bcc1c7;
+        }
+
+        .chip-total-val {
+            font-size: 1.05rem;
+            font-weight: 800;
+            text-align: right;
+        }
+
+        /* Baris Sinkronisasi Otomatis Jumlah Akhir Chip Laku */
+        .notecalc-row.auto-sync-row {
+            background-color: #1c1e20;
+        }
+
+        .badge-auto-sync {
+            background-color: #242920;
+            color: var(--text-lime);
+            border: 1px solid #3c4732;
+            border-radius: 5px;
+            padding: 2px 7px;
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+        }
+
+        .auto-sync-summary {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 8px;
+            padding-top: 2px;
+        }
+
+        .auto-sync-caption {
+            font-size: 0.85rem;
+            color: #9aa0a6;
+        }
+
+        .auto-sync-total-val {
+            font-size: 1.08rem;
+            font-weight: 700;
+            color: #fda4af;
+        }
+
+        .auto-sync-total-val.zero {
+            color: #6b7077;
+        }
+
+        /* Banner Hasil Akhir Stok Chip */
+        .chip-akhir-box {
+            background-color: #1c2227;
+            border-top: 2px solid rgba(56, 189, 248, 0.55);
+            border-bottom: 2px solid rgba(200, 230, 76, 0.55);
+            padding: 14px;
+        }
+
+        .chip-akhir-box.hgi-box {
+            border-top-color: rgba(192, 132, 252, 0.6);
+        }
+
+        .chip-akhir-box.royal-box {
+            border-top-color: rgba(253, 224, 71, 0.6);
+        }
+
+        .chip-akhir-box .formula-row {
+            color: #95abb8;
+        }
+
+        .chip-akhir-box .formula-detail {
+            color: #cfe0ea;
+        }
+
+        .chip-akhir-main {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 12px;
+            padding-top: 8px;
+            border-top: 1px solid #2c3840;
+        }
+
+        .chip-akhir-title {
+            font-size: 0.85rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .chip-akhir-title.hgi-title {
+            color: #c084fc;
+        }
+
+        .chip-akhir-title.royal-title {
+            color: #fde047;
+        }
+
+        /* Petunjuk Bawah */
+        .footer-hint {
+            padding: 12px 14px;
+            font-size: 11px;
+            color: #777b82;
+            line-height: 1.55;
+        }
+
+        .footer-hint strong {
+            color: #a6abb2;
+        }
+
+        .footer-hint .accent {
+            color: var(--text-lime);
+        }
+
+        /* Modal Konfirmasi Reset */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.74);
+            z-index: 50;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-card {
+            background-color: #242629;
+            border: 1px solid #3a3d42;
+            border-radius: 14px;
+            max-width: 320px;
+            width: 100%;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.55);
+        }
+
+        .modal-card h3 {
+            color: #ffffff;
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .modal-card p {
+            color: #9aa0a6;
+            font-size: 0.8rem;
+            line-height: 1.45;
+            margin-bottom: 16px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+        }
+
+        .modal-btn-cancel {
+            background-color: #323539;
+            color: #d4d6db;
+        }
+
+        .modal-btn-confirm {
+            background-color: #e11d48;
+            color: #ffffff;
+        }
+
+        @media (min-width: 640px) {
+            .brand h1 { font-size: 1.1rem; }
+            .row-num { width: 44px; font-size: 0.875rem; }
+            .row-subtotal { width: 152px; }
+            .subtotal-val { font-size: 1.1rem; }
+            input.notecalc-single { font-size: 1.25rem; }
+            textarea.notecalc-input { font-size: 1.1rem; }
+            .akhir-amount { font-size: 1.65rem; }
         }
     </style>
 </head>
-<body class="antialiased min-h-screen flex flex-col">
+<body>
 
-    <!-- 1. Top Bar Gelap Ala NoteCalc -->
-    <header class="bg-[#212121] border-b border-[#2e2e2e] sticky top-0 z-30">
-        <div class="max-w-2xl mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5 min-w-0">
-                <!-- Ikon garis menu minimalis -->
-                <div class="text-[#9fa398] shrink-0">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="3" y1="6" x2="21" y2="6"/>
-                        <line x1="3" y1="12" x2="21" y2="12"/>
-                        <line x1="3" y1="18" x2="21" y2="18"/>
-                    </svg>
-                </div>
-                <h1 class="text-white font-semibold text-base sm:text-lg tracking-tight truncate">
-                    Kalkulator Selesai Shift
-                </h1>
+    <!-- 1. Header Minimalis NoteCalc -->
+    <header>
+        <div class="header-inner">
+            <div class="brand">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+                <h1>Kafkalkulator</h1>
             </div>
 
-            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <!-- Tombol Bantu Cepat "+ Tambah (+)" untuk HP -->
+            <div class="header-actions">
                 <button type="button" id="quickPlusBtn" onmousedown="event.preventDefault()" onclick="insertPlusOperator()"
-                    title="Sisipkan tanda + pada baris aktif"
-                    class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#2e302a] hover:bg-[#3a3d35] active:bg-[#c8e64c] active:text-[#181818] text-[#c8e64c] font-semibold text-xs sm:text-sm border border-[#42453d] transition cursor-pointer select-none">
-                    + Tambah (<span class="font-calc font-bold">+</span>)
+                    title="Sisipkan tanda + pada baris aktif" class="btn btn-plus">
+                    + Tambah (<span class="font-calc">+</span>)
                 </button>
-
-                <!-- Tombol Hapus / Reset -->
-                <button type="button" onclick="openResetModal()"
-                    title="Bersihkan Semua"
-                    class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#2e2424] hover:bg-[#3d2b2b] text-rose-400 text-xs sm:text-sm font-semibold border border-rose-900/50 transition cursor-pointer">
+                <button type="button" onclick="openResetModal()" title="Bersihkan Semua" class="btn btn-reset">
                     Reset
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- 2. Daftar Catatan Kalkulator (NoteCalc Style) -->
-    <main class="max-w-2xl w-full mx-auto flex-1 flex flex-col border-x border-[#2e2e2e] bg-[#212121]">
+    <!-- 2. Daftar Catatan Kalkulator -->
+    <main>
+
+        <!-- SEKSI 1: UANG LACI -->
+        <div class="section-header">
+            <span class="section-title">UANG LACI</span>
+            <span class="section-note">Ketik deret bebas dipisah tanda +</span>
+        </div>
 
         <!-- BARIS 0: UANG LACI AWAL -->
-        <div class="notecalc-row flex items-stretch">
-            <!-- Kolom Nomor Baris -->
-            <div class="w-9 sm:w-11 pt-3 text-center font-calc text-xs sm:text-sm text-[#7a7d75] select-none shrink-0">
-                0
-            </div>
-            <!-- Area Input Uang Laci Awal -->
-            <div class="flex-1 py-2.5 pr-2.5 min-w-0">
-                <div class="flex items-center justify-between gap-2 mb-1">
-                    <span class="text-[11px] font-semibold uppercase tracking-wider text-[#9fa398]">
-                        Uang Laci Awal
-                    </span>
-                    <span class="text-[10px] font-calc px-1.5 py-0.2 rounded bg-[#2c2e29] text-[#9fa398]">
-                        MODAL
-                    </span>
+        <div class="notecalc-row">
+            <div class="row-num font-calc">0</div>
+            <div class="row-body">
+                <div class="row-label-wrap">
+                    <span class="row-label lbl-muted">Uang Laci Awal</span>
+                    <span class="badge-modal font-calc">MODAL</span>
                 </div>
                 <input type="text" id="uangLaciAwal" inputmode="numeric" placeholder="0" autocomplete="off"
-                    class="notecalc-single font-calc w-full bg-transparent text-lime-calc text-lg sm:text-xl font-bold focus:outline-none">
+                    class="notecalc-single font-calc">
             </div>
-            <!-- Kolom Kanan Subtotal Sejajar -->
-            <div class="notecalc-divider-right w-28 sm:w-36 px-2.5 py-2.5 flex flex-col justify-end text-right shrink-0">
-                <span id="sub-awal" class="font-calc text-subtotal-calc text-base sm:text-lg font-bold break-all">
-                    0
-                </span>
+            <div class="row-subtotal">
+                <span id="sub-awal" class="subtotal-val font-calc text-subtotal-calc">0</span>
             </div>
         </div>
 
         <!-- BARIS 1: UANG MASUK (+) -->
-        <div class="notecalc-row flex items-stretch">
-            <div class="w-9 sm:w-11 pt-3 text-center font-calc text-xs sm:text-sm text-[#7a7d75] select-none shrink-0">
-                1
-            </div>
-            <div class="flex-1 py-2.5 pr-2.5 min-w-0">
-                <div class="flex items-center gap-2 mb-1">
-                    <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">
-                        + Uang Masuk
-                    </span>
+        <div class="notecalc-row">
+            <div class="row-num font-calc">1</div>
+            <div class="row-body">
+                <div class="row-label-wrap">
+                    <span class="row-label lbl-emerald">+ Uang Masuk</span>
                 </div>
                 <textarea id="expr-masuk" rows="1" inputmode="decimal" placeholder="125 + 250 + 50..."
-                    class="notecalc-input font-calc w-full bg-transparent text-lime-calc text-base sm:text-lg font-semibold focus:outline-none"></textarea>
+                    class="notecalc-input font-calc"></textarea>
             </div>
-            <div class="notecalc-divider-right w-28 sm:w-36 px-2.5 py-2.5 flex flex-col justify-end text-right shrink-0">
-                <span id="sub-masuk" class="font-calc text-subtotal-calc text-base sm:text-lg font-bold break-all">
-                    0
-                </span>
+            <div class="row-subtotal">
+                <span id="sub-masuk" class="subtotal-val font-calc text-subtotal-calc">0</span>
             </div>
         </div>
 
         <!-- BARIS 2: UANG KELUAR (-) -->
-        <div class="notecalc-row flex items-stretch">
-            <div class="w-9 sm:w-11 pt-3 text-center font-calc text-xs sm:text-sm text-[#7a7d75] select-none shrink-0">
-                2
-            </div>
-            <div class="flex-1 py-2.5 pr-2.5 min-w-0">
-                <div class="flex items-center gap-2 mb-1">
-                    <span class="text-[11px] font-semibold uppercase tracking-wider text-rose-400">
-                        - Uang Keluar
-                    </span>
+        <div class="notecalc-row">
+            <div class="row-num font-calc">2</div>
+            <div class="row-body">
+                <div class="row-label-wrap">
+                    <span class="row-label lbl-rose">- Uang Keluar</span>
                 </div>
                 <textarea id="expr-keluar" rows="1" inputmode="decimal" placeholder="130 + 400 + 115..."
-                    class="notecalc-input font-calc w-full bg-transparent text-lime-calc text-base sm:text-lg font-semibold focus:outline-none"></textarea>
+                    class="notecalc-input font-calc"></textarea>
             </div>
-            <div class="notecalc-divider-right w-28 sm:w-36 px-2.5 py-2.5 flex flex-col justify-end text-right shrink-0">
-                <span id="sub-keluar" class="font-calc text-subtotal-calc text-base sm:text-lg font-bold break-all">
-                    0
-                </span>
+            <div class="row-subtotal">
+                <span id="sub-keluar" class="subtotal-val font-calc text-subtotal-calc">0</span>
             </div>
         </div>
 
         <!-- BARIS 3: UANG ADMIN (+) -->
-        <div class="notecalc-row flex items-stretch">
-            <div class="w-9 sm:w-11 pt-3 text-center font-calc text-xs sm:text-sm text-[#7a7d75] select-none shrink-0">
-                3
-            </div>
-            <div class="flex-1 py-2.5 pr-2.5 min-w-0">
-                <div class="flex items-center gap-2 mb-1">
-                    <span class="text-[11px] font-semibold uppercase tracking-wider text-sky-400">
-                        + Uang Admin
-                    </span>
+        <div class="notecalc-row">
+            <div class="row-num font-calc">3</div>
+            <div class="row-body">
+                <div class="row-label-wrap">
+                    <span class="row-label lbl-sky">+ Uang Admin</span>
                 </div>
                 <textarea id="expr-admin" rows="1" inputmode="decimal" placeholder="5 + 5 + 10 + 5..."
-                    class="notecalc-input font-calc w-full bg-transparent text-lime-calc text-base sm:text-lg font-semibold focus:outline-none"></textarea>
+                    class="notecalc-input font-calc"></textarea>
             </div>
-            <div class="notecalc-divider-right w-28 sm:w-36 px-2.5 py-2.5 flex flex-col justify-end text-right shrink-0">
-                <span id="sub-admin" class="font-calc text-subtotal-calc text-base sm:text-lg font-bold break-all">
-                    0
-                </span>
+            <div class="row-subtotal">
+                <span id="sub-admin" class="subtotal-val font-calc text-subtotal-calc">0</span>
             </div>
         </div>
 
         <!-- BARIS 4: PENJUALAN CHIP (+) -->
-        <div class="notecalc-row flex items-stretch">
-            <div class="w-9 sm:w-11 pt-3 text-center font-calc text-xs sm:text-sm text-[#7a7d75] select-none shrink-0">
-                4
-            </div>
-            <div class="flex-1 py-2.5 pr-2.5 min-w-0">
-                <div class="flex items-center gap-2 mb-1">
-                    <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-400">
-                        + Penjualan Chip
-                    </span>
+        <div class="notecalc-row">
+            <div class="row-num font-calc">4</div>
+            <div class="row-body">
+                <div class="row-label-wrap">
+                    <span class="row-label lbl-amber">+ Penjualan Chip</span>
                 </div>
                 <textarea id="expr-chip" rows="1" inputmode="decimal" placeholder="40 + 20 + 100 + 20..."
-                    class="notecalc-input font-calc w-full bg-transparent text-lime-calc text-base sm:text-lg font-semibold focus:outline-none"></textarea>
+                    class="notecalc-input font-calc"></textarea>
             </div>
-            <div class="notecalc-divider-right w-28 sm:w-36 px-2.5 py-2.5 flex flex-col justify-end text-right shrink-0">
-                <span id="sub-chip" class="font-calc text-subtotal-calc text-base sm:text-lg font-bold break-all">
-                    0
-                </span>
+            <div class="row-subtotal">
+                <span id="sub-chip" class="subtotal-val font-calc text-subtotal-calc">0</span>
             </div>
         </div>
 
-        <!-- 3. BAGIAN BAWAH: UANG LACI AKHIR (Menyatu di bawah baris daftar, tidak mengambang) -->
-        <div class="bg-[#242818] border-y-2 border-[#c8e64c]/60 px-3.5 py-3.5">
-            <!-- Rincian Formula Ringkas -->
-            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#9ea689] mb-2">
-                <span>Uang Laci Awal + Masuk - Keluar + Admin + Chip</span>
-                <span id="formulaDetail" class="font-calc text-[#c5ceae]">
-                    0 + 0 - 0 + 0 + 0
-                </span>
+        <!-- BANNER HASIL UTAMA: UANG LACI AKHIR -->
+        <div class="laci-akhir-box">
+            <div class="formula-row">
+                <span>Uang Laci Awal + Uang Masuk - Uang Keluar + Uang Admin + Penjualan Chip</span>
+                <span id="formulaDetail" class="formula-detail font-calc">0 + 0 - 0 + 0 + 0</span>
             </div>
+            <div class="akhir-main">
+                <span class="akhir-title">UANG LACI AKHIR</span>
+                <div id="uangLaciAkhirDisplay" class="akhir-amount font-calc text-lime-calc">0</div>
+            </div>
+        </div>
 
-            <!-- Baris Utama Uang Laci Akhir ala footer NoteCalc -->
-            <div class="flex items-baseline justify-between gap-3 pt-1.5 border-t border-[#3b4227]">
-                <div class="flex items-center gap-2">
-                    <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#c8e64c]">
-                        UANG LACI AKHIR
-                    </span>
+        <!-- SEKSI 2: CATATAN PENJUMLAHAN CHIP LAKU -->
+        <div class="section-header">
+            <span class="section-title">CATATAN PENJUMLAHAN CHIP LAKU</span>
+            <span class="section-note">Mendukung 1b, 0.5, 0,3, 500m &bull; Tidak memengaruhi Laci Akhir</span>
+        </div>
+
+        <!-- BARIS 5: CHIP HGI LAKU -->
+        <div class="notecalc-row">
+            <div class="row-num font-calc">5</div>
+            <div class="row-body">
+                <div class="row-label-wrap">
+                    <span class="row-label lbl-purple">Chip HGI Laku</span>
                 </div>
-                <div id="uangLaciAkhirDisplay" class="font-calc text-lime-calc text-xl sm:text-2xl font-extrabold tracking-tight text-right">
-                    0
+                <textarea id="expr-hgi" rows="1" placeholder="1b + 0.5 + 0.3 + 500m..."
+                    class="notecalc-input font-calc"></textarea>
+            </div>
+            <div class="row-subtotal">
+                <span id="sub-hgi" class="subtotal-val font-calc text-subtotal-calc">0 B</span>
+            </div>
+        </div>
+
+        <!-- BARIS 6: CHIP ROYAL LAKU -->
+        <div class="notecalc-row">
+            <div class="row-num font-calc">6</div>
+            <div class="row-body">
+                <div class="row-label-wrap">
+                    <span class="row-label lbl-yellow">Chip Royal Laku</span>
+                </div>
+                <textarea id="expr-royal" rows="1" placeholder="2.5b + 0,5 + 0.25 + 100m..."
+                    class="notecalc-input font-calc"></textarea>
+            </div>
+            <div class="row-subtotal">
+                <span id="sub-royal" class="subtotal-val font-calc text-subtotal-calc">0 B</span>
+            </div>
+        </div>
+
+        <!-- RINGKASAN TOTAL CHIP LAKU (HGI + ROYAL) -->
+        <div class="chip-total-row">
+            <span class="chip-total-label">Total Chip Laku (HGI + Royal)</span>
+            <span id="totalChipTerpisah" class="chip-total-val font-calc text-subtotal-calc">0 B</span>
+        </div>
+
+        <!-- SEKSI 3A: REKONSILIASI STOK CHIP HGI -->
+        <div class="section-header">
+            <span class="section-title lbl-purple">REKONSILIASI STOK CHIP HGI</span>
+            <span class="section-note">Otomatis memakai jumlah akhir Baris 5</span>
+        </div>
+
+        <!-- BARIS 7: CHIP AWAL HGI -->
+        <div class="notecalc-row">
+            <div class="row-num font-calc">7</div>
+            <div class="row-body">
+                <div class="row-label-wrap">
+                    <span class="row-label lbl-purple">Chip Awal HGI</span>
+                </div>
+                <textarea id="expr-hgi-awal" rows="1" placeholder="5b + 3.2b..."
+                    class="notecalc-input font-calc"></textarea>
+            </div>
+            <div class="row-subtotal">
+                <span id="sub-hgi-awal" class="subtotal-val font-calc text-subtotal-calc">0 B</span>
+            </div>
+        </div>
+
+        <!-- BARIS 8: + BONGKARAN HGI -->
+        <div class="notecalc-row">
+            <div class="row-num font-calc">8</div>
+            <div class="row-body">
+                <div class="row-label-wrap">
+                    <span class="row-label lbl-emerald">+ Bongkaran HGI</span>
+                </div>
+                <textarea id="expr-hgi-bongkaran" rows="1" placeholder="2b + 0.5b + 500m..."
+                    class="notecalc-input font-calc"></textarea>
+            </div>
+            <div class="row-subtotal">
+                <span id="sub-hgi-bongkaran" class="subtotal-val font-calc text-subtotal-calc">0 B</span>
+            </div>
+        </div>
+
+        <!-- BARIS 9: - TOTAL CHIP HGI LAKU (OTOMATIS DARI BARIS 5) -->
+        <div class="notecalc-row auto-sync-row">
+            <div class="row-num font-calc">9</div>
+            <div class="row-body">
+                <div class="row-label-wrap">
+                    <span class="row-label lbl-rose">- Total Chip HGI Laku (Otomatis dari Baris 5)</span>
+                    <span class="badge-auto-sync">Otomatis</span>
+                </div>
+                <div class="auto-sync-summary">
+                    <span class="auto-sync-caption">Jumlah akhir Chip HGI laku (Baris 5)</span>
+                    <span id="sync-hgi-laku-total" class="auto-sync-total-val zero font-calc">0 B</span>
                 </div>
             </div>
-        </div>
-
-        <!-- 4. CATATAN PENJUMLAHAN CHIP (TERPISAH) -->
-        <div class="bg-[#1b1c1a] border-b border-[#2e2e2e] px-3.5 py-2 flex items-center justify-between">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-[#9fa398]">
-                CATATAN CHIP (TERPISAH DARI UANG LACI)
-            </span>
-            <span class="text-[10px] text-[#7a7d75]">Tidak memengaruhi Laci Akhir</span>
-        </div>
-
-        <!-- BARIS 5: CHIP HGI -->
-        <div class="notecalc-row flex items-stretch">
-            <div class="w-9 sm:w-11 pt-3 text-center font-calc text-xs sm:text-sm text-[#7a7d75] select-none shrink-0">
-                5
+            <div class="row-subtotal">
+                <span id="sub-hgi-laku" class="subtotal-val font-calc text-danger-calc">0 B</span>
             </div>
-            <div class="flex-1 py-2.5 pr-2.5 min-w-0">
-                <div class="flex items-center gap-2 mb-1">
-                    <span class="text-[11px] font-semibold uppercase tracking-wider text-purple-400">
-                        Chip HGI
-                    </span>
+        </div>
+
+        <!-- BANNER HASIL AKHIR STOK CHIP HGI -->
+        <div class="chip-akhir-box hgi-box">
+            <div class="formula-row">
+                <span>Chip Awal HGI + Bongkaran HGI - Total Chip HGI Laku</span>
+                <span id="hgiFormulaDetail" class="formula-detail font-calc">0 B + 0 B - 0 B</span>
+            </div>
+            <div class="chip-akhir-main">
+                <span class="chip-akhir-title hgi-title">CHIP AKHIR HGI</span>
+                <div id="chipAkhirHgiDisplay" class="akhir-amount font-calc text-lime-calc">0 B</div>
+            </div>
+        </div>
+
+        <!-- SEKSI 3B: REKONSILIASI STOK CHIP ROYAL -->
+        <div class="section-header">
+            <span class="section-title lbl-yellow">REKONSILIASI STOK CHIP ROYAL</span>
+            <span class="section-note">Otomatis memakai jumlah akhir Baris 6</span>
+        </div>
+
+        <!-- BARIS 10: CHIP AWAL ROYAL -->
+        <div class="notecalc-row">
+            <div class="row-num font-calc">10</div>
+            <div class="row-body">
+                <div class="row-label-wrap">
+                    <span class="row-label lbl-yellow">Chip Awal Royal</span>
                 </div>
-                <textarea id="expr-hgi" rows="1" inputmode="decimal" placeholder="100 + 200 + 50..."
-                    class="notecalc-input font-calc w-full bg-transparent text-lime-calc text-base sm:text-lg font-semibold focus:outline-none"></textarea>
+                <textarea id="expr-royal-awal" rows="1" placeholder="4b + 1.5b..."
+                    class="notecalc-input font-calc"></textarea>
             </div>
-            <div class="notecalc-divider-right w-28 sm:w-36 px-2.5 py-2.5 flex flex-col justify-end text-right shrink-0">
-                <span id="sub-hgi" class="font-calc text-subtotal-calc text-base sm:text-lg font-bold break-all">
-                    0
-                </span>
+            <div class="row-subtotal">
+                <span id="sub-royal-awal" class="subtotal-val font-calc text-subtotal-calc">0 B</span>
             </div>
         </div>
 
-        <!-- BARIS 6: CHIP ROYAL -->
-        <div class="notecalc-row flex items-stretch">
-            <div class="w-9 sm:w-11 pt-3 text-center font-calc text-xs sm:text-sm text-[#7a7d75] select-none shrink-0">
-                6
-            </div>
-            <div class="flex-1 py-2.5 pr-2.5 min-w-0">
-                <div class="flex items-center gap-2 mb-1">
-                    <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-300">
-                        Chip Royal
-                    </span>
+        <!-- BARIS 11: + BONGKARAN ROYAL -->
+        <div class="notecalc-row">
+            <div class="row-num font-calc">11</div>
+            <div class="row-body">
+                <div class="row-label-wrap">
+                    <span class="row-label lbl-emerald">+ Bongkaran Royal</span>
                 </div>
-                <textarea id="expr-royal" rows="1" inputmode="decimal" placeholder="50 + 150 + 100..."
-                    class="notecalc-input font-calc w-full bg-transparent text-lime-calc text-base sm:text-lg font-semibold focus:outline-none"></textarea>
+                <textarea id="expr-royal-bongkaran" rows="1" placeholder="1b + 0.5b + 500m..."
+                    class="notecalc-input font-calc"></textarea>
             </div>
-            <div class="notecalc-divider-right w-28 sm:w-36 px-2.5 py-2.5 flex flex-col justify-end text-right shrink-0">
-                <span id="sub-royal" class="font-calc text-subtotal-calc text-base sm:text-lg font-bold break-all">
-                    0
-                </span>
+            <div class="row-subtotal">
+                <span id="sub-royal-bongkaran" class="subtotal-val font-calc text-subtotal-calc">0 B</span>
             </div>
         </div>
 
-        <!-- BARIS RINGKASAN: TOTAL CHIP (HGI + ROYAL) -->
-        <div class="bg-[#1b1c1a] border-b border-[#2e2e2e] px-3.5 py-2.5 flex items-center justify-between gap-3">
-            <span class="text-xs font-bold uppercase tracking-wider text-[#b7bdab]">
-                Total Chip (HGI + Royal)
-            </span>
-            <span id="totalChipTerpisah" class="font-calc text-subtotal-calc text-base sm:text-lg font-extrabold text-right">
-                0
-            </span>
+        <!-- BARIS 12: - TOTAL CHIP ROYAL LAKU (OTOMATIS DARI BARIS 6) -->
+        <div class="notecalc-row auto-sync-row">
+            <div class="row-num font-calc">12</div>
+            <div class="row-body">
+                <div class="row-label-wrap">
+                    <span class="row-label lbl-rose">- Total Chip Royal Laku (Otomatis dari Baris 6)</span>
+                    <span class="badge-auto-sync">Otomatis</span>
+                </div>
+                <div class="auto-sync-summary">
+                    <span class="auto-sync-caption">Jumlah akhir Chip Royal laku (Baris 6)</span>
+                    <span id="sync-royal-laku-total" class="auto-sync-total-val zero font-calc">0 B</span>
+                </div>
+            </div>
+            <div class="row-subtotal">
+                <span id="sub-royal-laku" class="subtotal-val font-calc text-danger-calc">0 B</span>
+            </div>
         </div>
 
-        <!-- Petunjuk Singkat Penggunaan di Bawah -->
-        <div class="px-3.5 py-3 text-[11px] text-[#6d7068] flex flex-wrap items-center justify-between gap-2">
-            <span>Ketik angka lalu tekan <strong class="text-[#9fa398]">Enter</strong> atau tombol <strong class="text-[#c8e64c]">+ Tambah (+)</strong> untuk menambah item berikutnya.</span>
+        <!-- BANNER HASIL AKHIR STOK CHIP ROYAL -->
+        <div class="chip-akhir-box royal-box">
+            <div class="formula-row">
+                <span>Chip Awal Royal + Bongkaran Royal - Total Chip Royal Laku</span>
+                <span id="royalFormulaDetail" class="formula-detail font-calc">0 B + 0 B - 0 B</span>
+            </div>
+            <div class="chip-akhir-main">
+                <span class="chip-akhir-title royal-title">CHIP AKHIR ROYAL</span>
+                <div id="chipAkhirRoyalDisplay" class="akhir-amount font-calc text-lime-calc">0 B</div>
+            </div>
+        </div>
+
+        <!-- Petunjuk Penggunaan -->
+        <div class="footer-hint">
+            Tekan <strong>Enter</strong> atau tombol <strong class="accent">+ Tambah (+)</strong> untuk menyisipkan tanda penjumlahan.
+            Pada baris chip (<strong>Baris 5–11</strong>), ketik <strong>1b</strong>, <strong>0.5</strong>, <strong>0,3</strong>, atau <strong>500m</strong> (otomatis dikonversi ke satuan <strong>B</strong>). Hasil jumlah akhir chip laku di <strong>Baris 5</strong> &amp; <strong>Baris 6</strong> langsung terbaca otomatis di rekonsiliasi stok masing-masing.
         </div>
 
     </main>
 
     <!-- Modal Konfirmasi Reset -->
-    <div id="resetModal" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-        <div class="bg-[#262724] rounded-2xl max-w-xs w-full p-5 shadow-2xl border border-[#3a3c36] text-center">
-            <h3 class="text-base font-bold text-white mb-1">Bersihkan Catatan?</h3>
-            <p class="text-xs text-[#9fa398] mb-4">
-                Semua angka pada Uang Laci Awal, Uang Masuk, Uang Keluar, Admin, Penjualan Chip, serta Catatan Chip akan dikosongkan.
+    <div id="resetModal" class="modal-backdrop">
+        <div class="modal-card">
+            <h3>Bersihkan Semua Catatan?</h3>
+            <p>
+                Seluruh angka pada Uang Laci, Catatan Penjualan Chip Laku, dan Rekonsiliasi Stok Chip HGI &amp; Royal akan dikosongkan.
             </p>
-            <div class="flex gap-2.5">
-                <button type="button" onclick="closeResetModal()" class="flex-1 py-2.5 rounded-xl text-xs font-semibold text-[#d4d6cf] bg-[#343630] hover:bg-[#3f423b] transition cursor-pointer">
-                    Batal
-                </button>
-                <button type="button" onclick="confirmResetAll()" class="flex-1 py-2.5 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 transition cursor-pointer">
-                    Ya, Reset
-                </button>
+            <div class="modal-actions">
+                <button type="button" onclick="closeResetModal()" class="modal-btn modal-btn-cancel">Batal</button>
+                <button type="button" onclick="confirmResetAll()" class="modal-btn modal-btn-confirm">Ya, Reset</button>
             </div>
         </div>
     </div>
 
     <script>
-        const STORAGE_KEY = 'kalkulator_shift_notecalc_v2';
-        const CATEGORIES = ['masuk', 'keluar', 'admin', 'chip', 'hgi', 'royal'];
+        const STORAGE_KEY = 'kalkulator_shift_notecalc_chip_b_v5';
+        const CASH_CATEGORIES = ['masuk', 'keluar', 'admin', 'chip'];
+        const CHIP_CATEGORIES = [
+            'hgi',
+            'royal',
+            'hgi-awal',
+            'hgi-bongkaran',
+            'royal-awal',
+            'royal-bongkaran'
+        ];
+        const ALL_CATEGORIES = [...CASH_CATEGORIES, ...CHIP_CATEGORIES];
         let activeTextarea = null;
 
-        // Format angka dengan pemisah ribuan titik ala kalkulator Indonesia
+        // Sesuaikan tinggi textarea secara otomatis sesuai isi baris
+        function autoResizeTextarea(el) {
+            if (!el) return;
+            el.style.height = 'auto';
+            el.style.height = el.scrollHeight + 'px';
+        }
+
+        // Sisipkan operator ' + ' pada kolom penjumlahan aktif
+        function insertPlusOperator() {
+            const target = activeTextarea || document.getElementById('expr-masuk');
+            if (!target) return;
+
+            target.focus();
+            const start = target.selectionStart;
+            const end = target.selectionEnd;
+            const val = target.value;
+            const before = val.slice(0, start);
+            const after = val.slice(end);
+
+            let insertion = ' + ';
+            if (before.trim() === '' || /\+\s*$/.test(before)) {
+                insertion = '';
+            } else if (/\s$/.test(before)) {
+                insertion = '+ ';
+            }
+
+            target.value = before + insertion + after;
+            const newPos = before.length + insertion.length;
+            target.setSelectionRange(newPos, newPos);
+            autoResizeTextarea(target);
+            calculateAll();
+        }
+
+        // Format bilangan bulat bahasa Indonesia dengan pemisah ribuan titik
         function formatNoteNumber(num) {
             if (isNaN(num) || num === null) return '0';
             const isNegative = num < 0;
@@ -347,14 +911,25 @@
             return isNegative ? '-' + formatted : formatted;
         }
 
-        // Ambil angka bulat dari input Uang Laci Awal
+        // Format satuan Chip dalam Billion (B), menghilangkan nol ekor yang tidak perlu
+        function formatChipB(val) {
+            if (isNaN(val) || val === null || Math.abs(val) < 1e-9) {
+                return '0 B';
+            }
+            const rounded = Math.round(val * 1000000) / 1000000;
+            const isNegative = rounded < 0;
+            const numStr = Math.abs(rounded).toFixed(6).replace(/\.?0+$/, '');
+            return (isNegative ? '-' : '') + numStr + ' B';
+        }
+
+        // Parse angka bulat tunggal untuk Uang Laci Awal
         function parseSingleNumber(str) {
             const clean = String(str || '').replace(/[^0-9]/g, '');
             return clean === '' ? 0 : parseInt(clean, 10);
         }
 
-        // Hitung total penjumlahan dari deret angka (misal: "125 + 250 + 50")
-        function evaluateSumExpression(expr) {
+        // Evaluasi deret penjumlahan bilangan bulat untuk Uang Laci (Baris 1-4)
+        function evaluateCashSumExpression(expr) {
             if (!expr || !expr.trim()) return 0;
             const tokens = expr.split('+');
             let sum = 0;
@@ -367,34 +942,74 @@
             return sum;
         }
 
-        // Sesuaikan tinggi textarea secara otomatis agar semua baris angka terlihat penuh
-        function autoResizeTextarea(el) {
-            if (!el) return;
-            el.style.height = 'auto';
-            el.style.height = el.scrollHeight + 'px';
+        // Parser khusus deret Chip: mendukung 1b, 1B, 2.5b, 0.5, 0,5, 0.3, 500m, 500M
+        function evaluateChipSumExpression(expr) {
+            if (!expr || !expr.trim()) return 0;
+            const tokens = expr.split(/[\+\n]+/);
+            let sumB = 0;
+
+            for (let i = 0; i < tokens.length; i++) {
+                const rawToken = tokens[i].trim();
+                if (!rawToken) continue;
+
+                const match = rawToken.match(/^([0-9]+(?:[.,][0-9]+)?|[.,][0-9]+)\s*([bBmM])?$/);
+                if (match) {
+                    const normalizedNumStr = match[1].replace(',', '.');
+                    const numericVal = parseFloat(normalizedNumStr);
+                    const unit = match[2] ? match[2].toLowerCase() : 'b';
+
+                    if (!isNaN(numericVal)) {
+                        sumB += unit === 'm' ? numericVal / 1000 : numericVal;
+                    }
+                } else {
+                    const fallbackMatch = rawToken.match(/([0-9]+(?:[.,][0-9]+)?|[.,][0-9]+)\s*([bBmM])?/);
+                    if (fallbackMatch) {
+                        const normalizedNumStr = fallbackMatch[1].replace(',', '.');
+                        const numericVal = parseFloat(normalizedNumStr);
+                        const unit = fallbackMatch[2] ? fallbackMatch[2].toLowerCase() : 'b';
+                        if (!isNaN(numericVal)) {
+                            sumB += unit === 'm' ? numericVal / 1000 : numericVal;
+                        }
+                    }
+                }
+            }
+            return sumB;
         }
 
-        // Sisipkan operator " + " pada baris yang sedang aktif
-        function insertPlusOperator() {
-            const target = activeTextarea || document.getElementById('expr-masuk');
-            target.focus();
+        // Perbarui rekonsiliasi stok chip (HGI / Royal) menggunakan HASIL JUMLAH AKHIR chip laku
+        function updateChipReconciliation(prefix, lakuTotalB) {
+            const awalB = evaluateChipSumExpression(document.getElementById(`expr-${prefix}-awal`).value);
+            const bongkaranB = evaluateChipSumExpression(document.getElementById(`expr-${prefix}-bongkaran`).value);
+            const formattedLakuB = formatChipB(lakuTotalB);
 
-            const start = target.selectionStart;
-            const end = target.selectionEnd;
-            const val = target.value;
-            const before = val.slice(0, start);
-            const after = val.slice(end);
+            document.getElementById(`sub-${prefix}-awal`).textContent = formatChipB(awalB);
+            document.getElementById(`sub-${prefix}-bongkaran`).textContent = (bongkaranB > 0 ? '+' : '') + formatChipB(bongkaranB);
+            document.getElementById(`sub-${prefix}-laku`).textContent = (lakuTotalB > 1e-9 ? '-' : '') + formattedLakuB;
 
-            // Hindari tanda "+" ganda jika di akhir teks sudah ada "+"
-            const trimmedBefore = before.replace(/\s+$/, '');
-            const insertion = trimmedBefore.endsWith('+') || trimmedBefore === '' ? '' : ' + ';
+            // Tampilkan nilai jumlah akhir yang sudah dijumlahkan (bukan teks mentah + + +)
+            const syncTotalEl = document.getElementById(`sync-${prefix}-laku-total`);
+            syncTotalEl.textContent = formattedLakuB;
+            if (lakuTotalB > 1e-9) {
+                syncTotalEl.classList.remove('zero');
+            } else {
+                syncTotalEl.classList.add('zero');
+            }
 
-            target.value = trimmedBefore + insertion + after.replace(/^\s+/, '');
-            const newCursorPos = (trimmedBefore + insertion).length;
-            target.setSelectionRange(newCursorPos, newCursorPos);
+            const akhirB = awalB + bongkaranB - lakuTotalB;
+            document.getElementById(`${prefix}FormulaDetail`).textContent =
+                `${formatChipB(awalB)} + ${formatChipB(bongkaranB)} - ${formattedLakuB}`;
 
-            autoResizeTextarea(target);
-            calculateAll();
+            const displayId = prefix === 'hgi' ? 'chipAkhirHgiDisplay' : 'chipAkhirRoyalDisplay';
+            const akhirEl = document.getElementById(displayId);
+            akhirEl.textContent = formatChipB(akhirB);
+
+            if (akhirB < -1e-9) {
+                akhirEl.classList.remove('text-lime-calc');
+                akhirEl.classList.add('text-danger-calc');
+            } else {
+                akhirEl.classList.remove('text-danger-calc');
+                akhirEl.classList.add('text-lime-calc');
+            }
         }
 
         // Hitung seluruh baris dan perbarui UI secara real-time
@@ -402,60 +1017,73 @@
             const laciAwal = parseSingleNumber(document.getElementById('uangLaciAwal').value);
             document.getElementById('sub-awal').textContent = formatNoteNumber(laciAwal);
 
-            const totals = {};
-            CATEGORIES.forEach(cat => {
+            // 1. Hitung Baris Uang Laci 1-4
+            const cashTotals = {};
+            CASH_CATEGORIES.forEach(cat => {
                 const exprEl = document.getElementById(`expr-${cat}`);
-                const total = evaluateSumExpression(exprEl.value);
-                totals[cat] = total;
+                const total = evaluateCashSumExpression(exprEl.value);
+                cashTotals[cat] = total;
                 document.getElementById(`sub-${cat}`).textContent = formatNoteNumber(total);
             });
 
-            // Rumus Utama: Uang Laci Awal + Uang Masuk - Uang Keluar + Uang Admin + Penjualan Chip
-            const uangLaciAkhir = laciAwal + totals.masuk - totals.keluar + totals.admin + totals.chip;
+            const uangLaciAkhir = laciAwal + cashTotals.masuk - cashTotals.keluar + cashTotals.admin + cashTotals.chip;
 
             document.getElementById('formulaDetail').textContent =
-                `${formatNoteNumber(laciAwal)} + ${formatNoteNumber(totals.masuk)} - ${formatNoteNumber(totals.keluar)} + ${formatNoteNumber(totals.admin)} + ${formatNoteNumber(totals.chip)}`;
+                `${formatNoteNumber(laciAwal)} + ${formatNoteNumber(cashTotals.masuk)} - ${formatNoteNumber(cashTotals.keluar)} + ${formatNoteNumber(cashTotals.admin)} + ${formatNoteNumber(cashTotals.chip)}`;
 
             const akhirEl = document.getElementById('uangLaciAkhirDisplay');
             akhirEl.textContent = formatNoteNumber(uangLaciAkhir);
             if (uangLaciAkhir < 0) {
                 akhirEl.classList.remove('text-lime-calc');
-                akhirEl.classList.add('text-rose-400');
+                akhirEl.classList.add('text-danger-calc');
             } else {
-                akhirEl.classList.remove('text-rose-400');
+                akhirEl.classList.remove('text-danger-calc');
                 akhirEl.classList.add('text-lime-calc');
             }
 
-            // Update Total Chip Terpisah (HGI + Royal)
-            const totalChipGabungan = totals.hgi + totals.royal;
-            document.getElementById('totalChipTerpisah').textContent = formatNoteNumber(totalChipGabungan);
+            // 2. Hitung Jumlah Akhir Chip Laku Baris 5 (HGI) & Baris 6 (Royal)
+            const totalHgiLakuB = evaluateChipSumExpression(document.getElementById('expr-hgi').value);
+            const totalRoyalLakuB = evaluateChipSumExpression(document.getElementById('expr-royal').value);
+
+            document.getElementById('sub-hgi').textContent = formatChipB(totalHgiLakuB);
+            document.getElementById('sub-royal').textContent = formatChipB(totalRoyalLakuB);
+
+            const totalChipGabunganB = totalHgiLakuB + totalRoyalLakuB;
+            document.getElementById('totalChipTerpisah').textContent = formatChipB(totalChipGabunganB);
+
+            // 3. Teruskan hasil jumlah akhir Baris 5 & Baris 6 ke masing-masing Rekonsiliasi Stok Chip
+            updateChipReconciliation('hgi', totalHgiLakuB);
+            updateChipReconciliation('royal', totalRoyalLakuB);
 
             saveState();
         }
 
-        // Simpan otomatis draft saat ini ke localStorage
+        // Simpan otomatis ke localStorage
         function saveState() {
             const state = {
-                laciAwal: document.getElementById('uangLaciAwal').value,
-                masuk: document.getElementById('expr-masuk').value,
-                keluar: document.getElementById('expr-keluar').value,
-                admin: document.getElementById('expr-admin').value,
-                chip: document.getElementById('expr-chip').value,
-                hgi: document.getElementById('expr-hgi').value,
-                royal: document.getElementById('expr-royal').value
+                laciAwal: document.getElementById('uangLaciAwal').value
             };
+
+            ALL_CATEGORIES.forEach(cat => {
+                const el = document.getElementById(`expr-${cat}`);
+                if (el) {
+                    state[cat] = el.value;
+                }
+            });
 
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
             } catch (e) {
-                // Abaikan jika localStorage penuh/diblokir
+                // Abaikan jika penyimpanan browser dibatasi
             }
         }
 
         // Muat data tersimpan dari localStorage saat halaman dibuka
         function loadState() {
             try {
-                const raw = localStorage.getItem(STORAGE_KEY);
+                const raw = localStorage.getItem(STORAGE_KEY) ||
+                            localStorage.getItem('kalkulator_shift_notecalc_chip_b_v4') ||
+                            localStorage.getItem('kalkulator_shift_notecalc_chip_b_v3');
                 if (!raw) {
                     calculateAll();
                     return;
@@ -464,7 +1092,7 @@
                 if (state.laciAwal !== undefined) {
                     document.getElementById('uangLaciAwal').value = state.laciAwal;
                 }
-                CATEGORIES.forEach(cat => {
+                ALL_CATEGORIES.forEach(cat => {
                     const ta = document.getElementById(`expr-${cat}`);
                     if (ta && state[cat] !== undefined) {
                         ta.value = state[cat];
@@ -472,28 +1100,24 @@
                     }
                 });
             } catch (e) {
-                // Abaikan error parsing jika data korup
+                // Abaikan jika data tersimpan korup
             }
             calculateAll();
         }
 
-        // Modal Reset
+        // Kontrol Modal Reset
         function openResetModal() {
-            const modal = document.getElementById('resetModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
+            document.getElementById('resetModal').classList.add('open');
         }
 
         function closeResetModal() {
-            const modal = document.getElementById('resetModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
+            document.getElementById('resetModal').classList.remove('open');
         }
 
         function confirmResetAll() {
             localStorage.removeItem(STORAGE_KEY);
             document.getElementById('uangLaciAwal').value = '';
-            CATEGORIES.forEach(cat => {
+            ALL_CATEGORIES.forEach(cat => {
                 const ta = document.getElementById(`expr-${cat}`);
                 ta.value = '';
                 autoResizeTextarea(ta);
@@ -502,9 +1126,8 @@
             closeResetModal();
         }
 
-        // Inisialisasi event listener
+        // Inisialisasi Event Listeners
         window.addEventListener('DOMContentLoaded', () => {
-            // Input Uang Laci Awal
             const laciAwalInput = document.getElementById('uangLaciAwal');
             laciAwalInput.addEventListener('input', () => {
                 const raw = laciAwalInput.value.replace(/[^0-9]/g, '');
@@ -519,8 +1142,7 @@
                 }
             });
 
-            // Pasang event listener untuk semua area deret angka NoteCalc
-            CATEGORIES.forEach(cat => {
+            CASH_CATEGORIES.forEach(cat => {
                 const ta = document.getElementById(`expr-${cat}`);
 
                 ta.addEventListener('focus', () => {
@@ -528,7 +1150,6 @@
                 });
 
                 ta.addEventListener('input', () => {
-                    // Izinkan hanya angka, spasi, +, koma, titik, dan baris baru
                     const sanitized = ta.value.replace(/[^0-9+\s.,\n]/g, '');
                     if (sanitized !== ta.value) {
                         const pos = ta.selectionStart;
@@ -539,7 +1160,6 @@
                     calculateAll();
                 });
 
-                // Tekan Enter otomatis menyisipkan " + " untuk melanjutkan penjumlahan
                 ta.addEventListener('keydown', (e) => {
                     if (e.key === 'Enter') {
                         e.preventDefault();
@@ -548,12 +1168,36 @@
                 });
             });
 
-            // Sesuaikan ulang tinggi textarea saat ukuran layar berubah
-            window.addEventListener('resize', () => {
-                CATEGORIES.forEach(cat => autoResizeTextarea(document.getElementById(`expr-${cat}`)));
+            CHIP_CATEGORIES.forEach(cat => {
+                const ta = document.getElementById(`expr-${cat}`);
+
+                ta.addEventListener('focus', () => {
+                    activeTextarea = ta;
+                });
+
+                ta.addEventListener('input', () => {
+                    const sanitized = ta.value.replace(/[^0-9bBmM+\s.,\n]/g, '');
+                    if (sanitized !== ta.value) {
+                        const pos = ta.selectionStart;
+                        ta.value = sanitized;
+                        ta.setSelectionRange(Math.max(0, pos - 1), Math.max(0, pos - 1));
+                    }
+                    autoResizeTextarea(ta);
+                    calculateAll();
+                });
+
+                ta.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        insertPlusOperator();
+                    }
+                });
             });
 
-            // Tutup modal saat menekan tombol Escape
+            window.addEventListener('resize', () => {
+                ALL_CATEGORIES.forEach(cat => autoResizeTextarea(document.getElementById(`expr-${cat}`)));
+            });
+
             document.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape') {
                     closeResetModal();
@@ -565,3 +1209,4 @@
     </script>
 </body>
 </html>
+```
