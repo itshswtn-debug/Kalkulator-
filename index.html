@@ -2,19 +2,19 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
     <title>Kafkalkulator</title>
     <style>
         /* Palet Warna & Token Desain NoteCalc Dark Mode */
         :root {
-            --bg-main: #18191a;
-            --bg-panel: #202124;
-            --bg-row-focus: #26282b;
+            --bg-main: #1b1c18;
+            --bg-panel: #242620;
+            --bg-row-focus: #2a2d25;
             --bg-summary: #232719;
-            --border-grid: #2e3033;
+            --border-grid: #2e3129;
             --text-lime: #c8e64c;
             --text-lime-bright: #e8f59b;
-            --text-muted: #82868c;
+            --text-muted: #8a8f82;
         }
 
         * {
@@ -181,7 +181,7 @@
         }
 
         /* Kontainer Buku Catatan Utama */
-        main {
+        main#notecalcMain {
             max-width: 680px;
             width: 100%;
             margin: 0 auto;
@@ -577,7 +577,6 @@
             .akhir-amount { font-size: 1.65rem; }
             .fab-plus {
                 right: max(24px, calc(50vw - 320px));
-                bottom: 24px;
             }
         }
     </style>
@@ -605,7 +604,7 @@
     </header>
 
     <!-- 2. Daftar Catatan Kalkulator -->
-    <main>
+    <main id="notecalcMain">
 
         <!-- SEKSI 1: UANG LACI -->
         <div class="section-header">
@@ -929,6 +928,35 @@
             el.style.height = el.scrollHeight + 'px';
         }
 
+        // Perbarui posisi tombol mengambang (+ Tambah) agar selalu berada 16px tepat di atas keyboard virtual
+        function updateFloatingButtonForKeyboard() {
+            const fab = document.getElementById('quickPlusBtn');
+            const mainEl = document.getElementById('notecalcMain');
+            if (!fab) return;
+
+            if (window.visualViewport) {
+                const vv = window.visualViewport;
+                const keyboardHeight = Math.max(0, window.innerHeight - (vv.offsetTop + vv.height));
+
+                if (keyboardHeight > 40) {
+                    fab.style.bottom = (keyboardHeight + 16) + 'px';
+                    if (mainEl) {
+                        mainEl.style.paddingBottom = (keyboardHeight + 96) + 'px';
+                    }
+                } else {
+                    fab.style.bottom = '20px';
+                    if (mainEl) {
+                        mainEl.style.paddingBottom = '96px';
+                    }
+                }
+            } else {
+                fab.style.bottom = '20px';
+                if (mainEl) {
+                    mainEl.style.paddingBottom = '96px';
+                }
+            }
+        }
+
         // Sisipkan operator ' + ' pada kolom penjumlahan aktif
         function insertPlusOperator() {
             const target = activeTextarea || document.getElementById('expr-masuk');
@@ -1249,6 +1277,25 @@
 
             window.addEventListener('resize', () => {
                 ALL_CATEGORIES.forEach(cat => autoResizeTextarea(document.getElementById(`expr-${cat}`)));
+                updateFloatingButtonForKeyboard();
+            });
+
+            // Pelacakan presisi tinggi keyboard virtual via VisualViewport API
+            if (window.visualViewport) {
+                window.visualViewport.addEventListener('resize', updateFloatingButtonForKeyboard);
+                window.visualViewport.addEventListener('scroll', updateFloatingButtonForKeyboard);
+            }
+
+            document.addEventListener('focusin', (e) => {
+                if (e.target && (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT')) {
+                    updateFloatingButtonForKeyboard();
+                    setTimeout(updateFloatingButtonForKeyboard, 120);
+                    setTimeout(updateFloatingButtonForKeyboard, 320);
+                }
+            });
+
+            document.addEventListener('focusout', () => {
+                setTimeout(updateFloatingButtonForKeyboard, 120);
             });
 
             document.addEventListener('keydown', (e) => {
@@ -1257,6 +1304,7 @@
                 }
             });
 
+            updateFloatingButtonForKeyboard();
             loadState();
         });
     </script>
